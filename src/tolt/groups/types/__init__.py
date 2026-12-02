@@ -6,15 +6,19 @@ import typing
 from importlib import import_module
 
 if typing.TYPE_CHECKING:
+    from .create_group_response import CreateGroupResponse
     from .get_group_response import GetGroupResponse
     from .list_groups_request_order import ListGroupsRequestOrder
     from .list_groups_request_sort import ListGroupsRequestSort
     from .list_groups_response import ListGroupsResponse
+    from .update_group_response import UpdateGroupResponse
 _dynamic_imports: typing.Dict[str, str] = {
+    "CreateGroupResponse": ".create_group_response",
     "GetGroupResponse": ".get_group_response",
     "ListGroupsRequestOrder": ".list_groups_request_order",
     "ListGroupsRequestSort": ".list_groups_request_sort",
     "ListGroupsResponse": ".list_groups_response",
+    "UpdateGroupResponse": ".update_group_response",
 }
 
 
@@ -39,4 +43,11 @@ def __dir__():
     return sorted(lazy_attrs)
 
 
-__all__ = ["GetGroupResponse", "ListGroupsRequestOrder", "ListGroupsRequestSort", "ListGroupsResponse"]
+__all__ = [
+    "CreateGroupResponse",
+    "GetGroupResponse",
+    "ListGroupsRequestOrder",
+    "ListGroupsRequestSort",
+    "ListGroupsResponse",
+    "UpdateGroupResponse",
+]

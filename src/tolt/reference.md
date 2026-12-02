@@ -239,6 +239,132 @@ client.groups.list()
 </dl>
 </details>
 
+<details><summary><code>client.groups.<a href="src/tolt/groups/client.py">create_group</a>(...) -> CreateGroupResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Creates a partner group in a program. Its public_key, the ?group= key of its sign-up link, comes from the name. The subscription plan caps how many groups a program can have.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from tolt import ToltApi
+from tolt.environment import ToltApiEnvironment
+
+client = ToltApi(
+    token="<token>",
+    environment=ToltApiEnvironment.DEFAULT,
+)
+
+client.groups.create_group(
+    program_id="prg_T6z8aRW3XCmvFWP972RKxpAd",
+    name="Influencers",
+    description="Creators with their own audience",
+    website_url="https://example.com/creators",
+    is_private=True,
+    minimum_payout=10000,
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**program_id:** `str` — Id of the program to add the group to (prg_...), as returned when listing programs. The subscription plan caps how many groups a program can have.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `str` — Name of the group, up to 255 characters. It also sets public_key, the `?group=` key of the group's sign-up link: the name in lowercase, with spaces turned into hyphens and anything other than letters, digits and hyphens dropped ("VIP Partners" becomes vip-partners). No two groups in a program can have the same key.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**description:** `typing.Optional[str]` — Short description of the group that partners see on its sign-up page, up to 200 characters.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**website_url:** `typing.Optional[str]` — Website the referral links of the group's partners point to, starting with http:// or https://. Leave it out to use the program's website.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**is_private:** `typing.Optional[bool]` — true makes people who sign up through the group's link pending until you approve them; invited partners still join as active. Defaults to false.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**minimum_payout:** `typing.Optional[int]` — Balance a partner in the group must reach before they are paid, as an integer in minor units of the program currency (5000 = 50.00), 0 or more. Above 16777216 it has to be an amount the database stores exactly, such as a round one (20000000). Leave it out to use the program's minimum.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**is_default:** `typing.Optional[bool]` — true makes this the program's default group, which people join when they sign up without a group link. The previous default group stops being the default. Defaults to false.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.groups.<a href="src/tolt/groups/client.py">get</a>(...) -> GetGroupResponse</code></summary>
 <dl>
 <dd>
@@ -293,6 +419,129 @@ client.groups.get(
 <dd>
 
 **id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.groups.<a href="src/tolt/groups/client.py">update_group</a>(...) -> UpdateGroupResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Updates a partner group. Only the fields you send change. A new name also changes public_key, and a new website moves the short links of the group's partners from the old website to the new one.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from tolt import ToltApi
+from tolt.environment import ToltApiEnvironment
+
+client = ToltApi(
+    token="<token>",
+    environment=ToltApiEnvironment.DEFAULT,
+)
+
+client.groups.update_group(
+    id="grp_zUQ8Pt281MsbNDApmDPN3Y2a",
+    description="Standard affiliate commission rates",
+    minimum_payout=5000,
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `typing.Optional[str]` — Name of the group, up to 255 characters. It also sets public_key, the `?group=` key of the group's sign-up link: the name in lowercase, with spaces turned into hyphens and anything other than letters, digits and hyphens dropped ("VIP Partners" becomes vip-partners). No two groups in a program can have the same key. Renaming changes the key, so sign-up links with the old key no longer lead to this group.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**description:** `typing.Optional[str]` — Short description of the group that partners see on its sign-up page, up to 200 characters. null clears it. Changing it also clears the translations added in the dashboard, so partners see this text in every language until new ones are added.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**website_url:** `typing.Optional[str]` — Website the referral links of the group's partners point to, starting with http:// or https://. null goes back to the program's website. Changing it from one website to another also moves the short links of the group's partners that point to the old website onto the new one: links to the old website's own page go to the new website's page, and links to other pages keep their page. A change of only http/https, www, the domain's letter case or a trailing slash moves no links.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**is_private:** `typing.Optional[bool]` — true makes people who sign up through the group's link pending until you approve them; invited partners still join as active.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**minimum_payout:** `typing.Optional[int]` — Balance a partner in the group must reach before they are paid, as an integer in minor units of the program currency (5000 = 50.00), 0 or more. Above 16777216 it has to be an amount the database stores exactly, such as a round one (20000000). null goes back to the program's minimum.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**is_default:** `typing.Optional[bool]` — true makes this the program's default group, which people join when they sign up without a group link. The previous default group stops being the default. A program always has a default group, so false is refused on the default group: make another group the default instead.
     
 </dd>
 </dl>

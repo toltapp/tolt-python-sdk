@@ -103,7 +103,14 @@ if typing.TYPE_CHECKING:
     from .embed_tokens import CreateEmbedTokenRequestPartner, CreateEmbedTokenResponse
     from .environment import ToltApiEnvironment
     from .flows import GetFlowResponse, ListFlowsRequestOrder, ListFlowsRequestSort, ListFlowsResponse
-    from .groups import GetGroupResponse, ListGroupsRequestOrder, ListGroupsRequestSort, ListGroupsResponse
+    from .groups import (
+        CreateGroupResponse,
+        GetGroupResponse,
+        ListGroupsRequestOrder,
+        ListGroupsRequestSort,
+        ListGroupsResponse,
+        UpdateGroupResponse,
+    )
     from .links import (
         CreateLinkResponse,
         DeleteLinkResponse,
@@ -212,6 +219,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CreateCustomerResponse": ".customers",
     "CreateEmbedTokenRequestPartner": ".embed_tokens",
     "CreateEmbedTokenResponse": ".embed_tokens",
+    "CreateGroupResponse": ".groups",
     "CreateLinkResponse": ".links",
     "CreatePartnerRequestLink": ".partners",
     "CreatePartnerRequestStatus": ".partners",
@@ -333,6 +341,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "UpdateCommissionResponse": ".commissions",
     "UpdateCustomerRequestStatus": ".customers",
     "UpdateCustomerResponse": ".customers",
+    "UpdateGroupResponse": ".groups",
     "UpdateLinkResponse": ".links",
     "UpdatePartnerResponse": ".partners",
     "UpdatePartnerTagResponse": ".partner_tags",
@@ -403,6 +412,7 @@ __all__ = [
     "CreateCustomerResponse",
     "CreateEmbedTokenRequestPartner",
     "CreateEmbedTokenResponse",
+    "CreateGroupResponse",
     "CreateLinkResponse",
     "CreatePartnerRequestLink",
     "CreatePartnerRequestStatus",
@@ -524,6 +534,7 @@ __all__ = [
     "UpdateCommissionResponse",
     "UpdateCustomerRequestStatus",
     "UpdateCustomerResponse",
+    "UpdateGroupResponse",
     "UpdateLinkResponse",
     "UpdatePartnerResponse",
     "UpdatePartnerTagResponse",
