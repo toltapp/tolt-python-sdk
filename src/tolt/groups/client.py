@@ -8,10 +8,15 @@ from ..core.pagination import AsyncPager, SyncPager
 from ..core.request_options import RequestOptions
 from ..types.group import Group
 from .raw_client import AsyncRawGroupsClient, RawGroupsClient
+from .types.create_group_response import CreateGroupResponse
 from .types.get_group_response import GetGroupResponse
 from .types.list_groups_request_order import ListGroupsRequestOrder
 from .types.list_groups_request_sort import ListGroupsRequestSort
 from .types.list_groups_response import ListGroupsResponse
+from .types.update_group_response import UpdateGroupResponse
+
+# this is used as the default value for optional parameters
+OMIT = typing.cast(typing.Any, ...)
 
 
 class GroupsClient:
@@ -125,6 +130,80 @@ class GroupsClient:
             request_options=request_options,
         )
 
+    def create_group(
+        self,
+        *,
+        program_id: str,
+        name: str,
+        description: typing.Optional[str] = OMIT,
+        website_url: typing.Optional[str] = OMIT,
+        is_private: typing.Optional[bool] = OMIT,
+        minimum_payout: typing.Optional[int] = OMIT,
+        is_default: typing.Optional[bool] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CreateGroupResponse:
+        """
+        Creates a partner group in a program. Its public_key, the ?group= key of its sign-up link, comes from the name. The subscription plan caps how many groups a program can have.
+
+        Parameters
+        ----------
+        program_id : str
+            Id of the program to add the group to (prg_...), as returned when listing programs. The subscription plan caps how many groups a program can have.
+
+        name : str
+            Name of the group, up to 255 characters. It also sets public_key, the `?group=` key of the group's sign-up link: the name in lowercase, with spaces turned into hyphens and anything other than letters, digits and hyphens dropped ("VIP Partners" becomes vip-partners). No two groups in a program can have the same key.
+
+        description : typing.Optional[str]
+            Short description of the group that partners see on its sign-up page, up to 200 characters.
+
+        website_url : typing.Optional[str]
+            Website the referral links of the group's partners point to, starting with http:// or https://. Leave it out to use the program's website.
+
+        is_private : typing.Optional[bool]
+            true makes people who sign up through the group's link pending until you approve them; invited partners still join as active. Defaults to false.
+
+        minimum_payout : typing.Optional[int]
+            Balance a partner in the group must reach before they are paid, as an integer in minor units of the program currency (5000 = 50.00), 0 or more. Above 16777216 it has to be an amount the database stores exactly, such as a round one (20000000). Leave it out to use the program's minimum.
+
+        is_default : typing.Optional[bool]
+            true makes this the program's default group, which people join when they sign up without a group link. The previous default group stops being the default. Defaults to false.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateGroupResponse
+            The created group
+
+        Examples
+        --------
+        from tolt import ToltApi
+
+        client = ToltApi(
+            token="YOUR_TOKEN",
+        )
+        client.groups.create_group(
+            program_id="prg_T6z8aRW3XCmvFWP972RKxpAd",
+            name="Influencers",
+            description="Creators with their own audience",
+            website_url="https://example.com/creators",
+            is_private=True,
+            minimum_payout=10000,
+        )
+        """
+        _response = self._raw_client.create_group(
+            program_id=program_id,
+            name=name,
+            description=description,
+            website_url=website_url,
+            is_private=is_private,
+            minimum_payout=minimum_payout,
+            is_default=is_default,
+            request_options=request_options,
+        )
+        return _response.data
+
     def get(self, id: str, *, request_options: typing.Optional[RequestOptions] = None) -> GetGroupResponse:
         """
         Gets a partner group by ID, with the program it belongs to and whether it is the program's default group.
@@ -153,6 +232,76 @@ class GroupsClient:
         )
         """
         _response = self._raw_client.get(id, request_options=request_options)
+        return _response.data
+
+    def update_group(
+        self,
+        id: str,
+        *,
+        name: typing.Optional[str] = OMIT,
+        description: typing.Optional[str] = OMIT,
+        website_url: typing.Optional[str] = OMIT,
+        is_private: typing.Optional[bool] = OMIT,
+        minimum_payout: typing.Optional[int] = OMIT,
+        is_default: typing.Optional[bool] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> UpdateGroupResponse:
+        """
+        Updates a partner group. Only the fields you send change. A new name also changes public_key, and a new website moves the short links of the group's partners from the old website to the new one.
+
+        Parameters
+        ----------
+        id : str
+
+        name : typing.Optional[str]
+            Name of the group, up to 255 characters. It also sets public_key, the `?group=` key of the group's sign-up link: the name in lowercase, with spaces turned into hyphens and anything other than letters, digits and hyphens dropped ("VIP Partners" becomes vip-partners). No two groups in a program can have the same key. Renaming changes the key, so sign-up links with the old key no longer lead to this group.
+
+        description : typing.Optional[str]
+            Short description of the group that partners see on its sign-up page, up to 200 characters. null clears it. Changing it also clears the translations added in the dashboard, so partners see this text in every language until new ones are added.
+
+        website_url : typing.Optional[str]
+            Website the referral links of the group's partners point to, starting with http:// or https://. null goes back to the program's website. Changing it from one website to another also moves the short links of the group's partners that point to the old website onto the new one: links to the old website's own page go to the new website's page, and links to other pages keep their page. A change of only http/https, www, the domain's letter case or a trailing slash moves no links.
+
+        is_private : typing.Optional[bool]
+            true makes people who sign up through the group's link pending until you approve them; invited partners still join as active.
+
+        minimum_payout : typing.Optional[int]
+            Balance a partner in the group must reach before they are paid, as an integer in minor units of the program currency (5000 = 50.00), 0 or more. Above 16777216 it has to be an amount the database stores exactly, such as a round one (20000000). null goes back to the program's minimum.
+
+        is_default : typing.Optional[bool]
+            true makes this the program's default group, which people join when they sign up without a group link. The previous default group stops being the default. A program always has a default group, so false is refused on the default group: make another group the default instead.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        UpdateGroupResponse
+            The updated group
+
+        Examples
+        --------
+        from tolt import ToltApi
+
+        client = ToltApi(
+            token="YOUR_TOKEN",
+        )
+        client.groups.update_group(
+            id="grp_zUQ8Pt281MsbNDApmDPN3Y2a",
+            description="Standard affiliate commission rates",
+            minimum_payout=5000,
+        )
+        """
+        _response = self._raw_client.update_group(
+            id,
+            name=name,
+            description=description,
+            website_url=website_url,
+            is_private=is_private,
+            minimum_payout=minimum_payout,
+            is_default=is_default,
+            request_options=request_options,
+        )
         return _response.data
 
 
@@ -276,6 +425,88 @@ class AsyncGroupsClient:
             request_options=request_options,
         )
 
+    async def create_group(
+        self,
+        *,
+        program_id: str,
+        name: str,
+        description: typing.Optional[str] = OMIT,
+        website_url: typing.Optional[str] = OMIT,
+        is_private: typing.Optional[bool] = OMIT,
+        minimum_payout: typing.Optional[int] = OMIT,
+        is_default: typing.Optional[bool] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CreateGroupResponse:
+        """
+        Creates a partner group in a program. Its public_key, the ?group= key of its sign-up link, comes from the name. The subscription plan caps how many groups a program can have.
+
+        Parameters
+        ----------
+        program_id : str
+            Id of the program to add the group to (prg_...), as returned when listing programs. The subscription plan caps how many groups a program can have.
+
+        name : str
+            Name of the group, up to 255 characters. It also sets public_key, the `?group=` key of the group's sign-up link: the name in lowercase, with spaces turned into hyphens and anything other than letters, digits and hyphens dropped ("VIP Partners" becomes vip-partners). No two groups in a program can have the same key.
+
+        description : typing.Optional[str]
+            Short description of the group that partners see on its sign-up page, up to 200 characters.
+
+        website_url : typing.Optional[str]
+            Website the referral links of the group's partners point to, starting with http:// or https://. Leave it out to use the program's website.
+
+        is_private : typing.Optional[bool]
+            true makes people who sign up through the group's link pending until you approve them; invited partners still join as active. Defaults to false.
+
+        minimum_payout : typing.Optional[int]
+            Balance a partner in the group must reach before they are paid, as an integer in minor units of the program currency (5000 = 50.00), 0 or more. Above 16777216 it has to be an amount the database stores exactly, such as a round one (20000000). Leave it out to use the program's minimum.
+
+        is_default : typing.Optional[bool]
+            true makes this the program's default group, which people join when they sign up without a group link. The previous default group stops being the default. Defaults to false.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateGroupResponse
+            The created group
+
+        Examples
+        --------
+        import asyncio
+
+        from tolt import AsyncToltApi
+
+        client = AsyncToltApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.groups.create_group(
+                program_id="prg_T6z8aRW3XCmvFWP972RKxpAd",
+                name="Influencers",
+                description="Creators with their own audience",
+                website_url="https://example.com/creators",
+                is_private=True,
+                minimum_payout=10000,
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.create_group(
+            program_id=program_id,
+            name=name,
+            description=description,
+            website_url=website_url,
+            is_private=is_private,
+            minimum_payout=minimum_payout,
+            is_default=is_default,
+            request_options=request_options,
+        )
+        return _response.data
+
     async def get(self, id: str, *, request_options: typing.Optional[RequestOptions] = None) -> GetGroupResponse:
         """
         Gets a partner group by ID, with the program it belongs to and whether it is the program's default group.
@@ -312,4 +543,82 @@ class AsyncGroupsClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.get(id, request_options=request_options)
+        return _response.data
+
+    async def update_group(
+        self,
+        id: str,
+        *,
+        name: typing.Optional[str] = OMIT,
+        description: typing.Optional[str] = OMIT,
+        website_url: typing.Optional[str] = OMIT,
+        is_private: typing.Optional[bool] = OMIT,
+        minimum_payout: typing.Optional[int] = OMIT,
+        is_default: typing.Optional[bool] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> UpdateGroupResponse:
+        """
+        Updates a partner group. Only the fields you send change. A new name also changes public_key, and a new website moves the short links of the group's partners from the old website to the new one.
+
+        Parameters
+        ----------
+        id : str
+
+        name : typing.Optional[str]
+            Name of the group, up to 255 characters. It also sets public_key, the `?group=` key of the group's sign-up link: the name in lowercase, with spaces turned into hyphens and anything other than letters, digits and hyphens dropped ("VIP Partners" becomes vip-partners). No two groups in a program can have the same key. Renaming changes the key, so sign-up links with the old key no longer lead to this group.
+
+        description : typing.Optional[str]
+            Short description of the group that partners see on its sign-up page, up to 200 characters. null clears it. Changing it also clears the translations added in the dashboard, so partners see this text in every language until new ones are added.
+
+        website_url : typing.Optional[str]
+            Website the referral links of the group's partners point to, starting with http:// or https://. null goes back to the program's website. Changing it from one website to another also moves the short links of the group's partners that point to the old website onto the new one: links to the old website's own page go to the new website's page, and links to other pages keep their page. A change of only http/https, www, the domain's letter case or a trailing slash moves no links.
+
+        is_private : typing.Optional[bool]
+            true makes people who sign up through the group's link pending until you approve them; invited partners still join as active.
+
+        minimum_payout : typing.Optional[int]
+            Balance a partner in the group must reach before they are paid, as an integer in minor units of the program currency (5000 = 50.00), 0 or more. Above 16777216 it has to be an amount the database stores exactly, such as a round one (20000000). null goes back to the program's minimum.
+
+        is_default : typing.Optional[bool]
+            true makes this the program's default group, which people join when they sign up without a group link. The previous default group stops being the default. A program always has a default group, so false is refused on the default group: make another group the default instead.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        UpdateGroupResponse
+            The updated group
+
+        Examples
+        --------
+        import asyncio
+
+        from tolt import AsyncToltApi
+
+        client = AsyncToltApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.groups.update_group(
+                id="grp_zUQ8Pt281MsbNDApmDPN3Y2a",
+                description="Standard affiliate commission rates",
+                minimum_payout=5000,
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.update_group(
+            id,
+            name=name,
+            description=description,
+            website_url=website_url,
+            is_private=is_private,
+            minimum_payout=minimum_payout,
+            is_default=is_default,
+            request_options=request_options,
+        )
         return _response.data

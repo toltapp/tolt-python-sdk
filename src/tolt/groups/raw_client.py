@@ -13,18 +13,25 @@ from ..core.pagination import AsyncPager, SyncPager
 from ..core.parse_error import ParsingError
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
+from ..errors.bad_gateway_error import BadGatewayError
 from ..errors.bad_request_error import BadRequestError
+from ..errors.conflict_error import ConflictError
 from ..errors.content_too_large_error import ContentTooLargeError
 from ..errors.not_found_error import NotFoundError
 from ..errors.too_many_requests_error import TooManyRequestsError
 from ..errors.unauthorized_error import UnauthorizedError
 from ..types.error_response import ErrorResponse
 from ..types.group import Group
+from .types.create_group_response import CreateGroupResponse
 from .types.get_group_response import GetGroupResponse
 from .types.list_groups_request_order import ListGroupsRequestOrder
 from .types.list_groups_request_sort import ListGroupsRequestSort
 from .types.list_groups_response import ListGroupsResponse
+from .types.update_group_response import UpdateGroupResponse
 from pydantic import ValidationError
+
+# this is used as the default value for optional parameters
+OMIT = typing.cast(typing.Any, ...)
 
 
 class RawGroupsClient:
@@ -197,6 +204,144 @@ class RawGroupsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    def create_group(
+        self,
+        *,
+        program_id: str,
+        name: str,
+        description: typing.Optional[str] = OMIT,
+        website_url: typing.Optional[str] = OMIT,
+        is_private: typing.Optional[bool] = OMIT,
+        minimum_payout: typing.Optional[int] = OMIT,
+        is_default: typing.Optional[bool] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[CreateGroupResponse]:
+        """
+        Creates a partner group in a program. Its public_key, the ?group= key of its sign-up link, comes from the name. The subscription plan caps how many groups a program can have.
+
+        Parameters
+        ----------
+        program_id : str
+            Id of the program to add the group to (prg_...), as returned when listing programs. The subscription plan caps how many groups a program can have.
+
+        name : str
+            Name of the group, up to 255 characters. It also sets public_key, the `?group=` key of the group's sign-up link: the name in lowercase, with spaces turned into hyphens and anything other than letters, digits and hyphens dropped ("VIP Partners" becomes vip-partners). No two groups in a program can have the same key.
+
+        description : typing.Optional[str]
+            Short description of the group that partners see on its sign-up page, up to 200 characters.
+
+        website_url : typing.Optional[str]
+            Website the referral links of the group's partners point to, starting with http:// or https://. Leave it out to use the program's website.
+
+        is_private : typing.Optional[bool]
+            true makes people who sign up through the group's link pending until you approve them; invited partners still join as active. Defaults to false.
+
+        minimum_payout : typing.Optional[int]
+            Balance a partner in the group must reach before they are paid, as an integer in minor units of the program currency (5000 = 50.00), 0 or more. Above 16777216 it has to be an amount the database stores exactly, such as a round one (20000000). Leave it out to use the program's minimum.
+
+        is_default : typing.Optional[bool]
+            true makes this the program's default group, which people join when they sign up without a group link. The previous default group stops being the default. Defaults to false.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[CreateGroupResponse]
+            The created group
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            "v2/groups",
+            method="POST",
+            json={
+                "program_id": program_id,
+                "name": name,
+                "description": description,
+                "website_url": website_url,
+                "is_private": is_private,
+                "minimum_payout": minimum_payout,
+                "is_default": is_default,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateGroupResponse,
+                    parse_obj_as(
+                        type_=CreateGroupResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 413:
+                raise ContentTooLargeError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     def get(
         self, id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[GetGroupResponse]:
@@ -265,6 +410,164 @@ class RawGroupsClient:
                 )
             if _response.status_code == 429:
                 raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def update_group(
+        self,
+        id: str,
+        *,
+        name: typing.Optional[str] = OMIT,
+        description: typing.Optional[str] = OMIT,
+        website_url: typing.Optional[str] = OMIT,
+        is_private: typing.Optional[bool] = OMIT,
+        minimum_payout: typing.Optional[int] = OMIT,
+        is_default: typing.Optional[bool] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[UpdateGroupResponse]:
+        """
+        Updates a partner group. Only the fields you send change. A new name also changes public_key, and a new website moves the short links of the group's partners from the old website to the new one.
+
+        Parameters
+        ----------
+        id : str
+
+        name : typing.Optional[str]
+            Name of the group, up to 255 characters. It also sets public_key, the `?group=` key of the group's sign-up link: the name in lowercase, with spaces turned into hyphens and anything other than letters, digits and hyphens dropped ("VIP Partners" becomes vip-partners). No two groups in a program can have the same key. Renaming changes the key, so sign-up links with the old key no longer lead to this group.
+
+        description : typing.Optional[str]
+            Short description of the group that partners see on its sign-up page, up to 200 characters. null clears it. Changing it also clears the translations added in the dashboard, so partners see this text in every language until new ones are added.
+
+        website_url : typing.Optional[str]
+            Website the referral links of the group's partners point to, starting with http:// or https://. null goes back to the program's website. Changing it from one website to another also moves the short links of the group's partners that point to the old website onto the new one: links to the old website's own page go to the new website's page, and links to other pages keep their page. A change of only http/https, www, the domain's letter case or a trailing slash moves no links.
+
+        is_private : typing.Optional[bool]
+            true makes people who sign up through the group's link pending until you approve them; invited partners still join as active.
+
+        minimum_payout : typing.Optional[int]
+            Balance a partner in the group must reach before they are paid, as an integer in minor units of the program currency (5000 = 50.00), 0 or more. Above 16777216 it has to be an amount the database stores exactly, such as a round one (20000000). null goes back to the program's minimum.
+
+        is_default : typing.Optional[bool]
+            true makes this the program's default group, which people join when they sign up without a group link. The previous default group stops being the default. A program always has a default group, so false is refused on the default group: make another group the default instead.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[UpdateGroupResponse]
+            The updated group
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v2/groups/{encode_path_param(id)}",
+            method="PUT",
+            json={
+                "name": name,
+                "description": description,
+                "website_url": website_url,
+                "is_private": is_private,
+                "minimum_payout": minimum_payout,
+                "is_default": is_default,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    UpdateGroupResponse,
+                    parse_obj_as(
+                        type_=UpdateGroupResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 413:
+                raise ContentTooLargeError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 502:
+                raise BadGatewayError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -457,6 +760,144 @@ class AsyncRawGroupsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    async def create_group(
+        self,
+        *,
+        program_id: str,
+        name: str,
+        description: typing.Optional[str] = OMIT,
+        website_url: typing.Optional[str] = OMIT,
+        is_private: typing.Optional[bool] = OMIT,
+        minimum_payout: typing.Optional[int] = OMIT,
+        is_default: typing.Optional[bool] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[CreateGroupResponse]:
+        """
+        Creates a partner group in a program. Its public_key, the ?group= key of its sign-up link, comes from the name. The subscription plan caps how many groups a program can have.
+
+        Parameters
+        ----------
+        program_id : str
+            Id of the program to add the group to (prg_...), as returned when listing programs. The subscription plan caps how many groups a program can have.
+
+        name : str
+            Name of the group, up to 255 characters. It also sets public_key, the `?group=` key of the group's sign-up link: the name in lowercase, with spaces turned into hyphens and anything other than letters, digits and hyphens dropped ("VIP Partners" becomes vip-partners). No two groups in a program can have the same key.
+
+        description : typing.Optional[str]
+            Short description of the group that partners see on its sign-up page, up to 200 characters.
+
+        website_url : typing.Optional[str]
+            Website the referral links of the group's partners point to, starting with http:// or https://. Leave it out to use the program's website.
+
+        is_private : typing.Optional[bool]
+            true makes people who sign up through the group's link pending until you approve them; invited partners still join as active. Defaults to false.
+
+        minimum_payout : typing.Optional[int]
+            Balance a partner in the group must reach before they are paid, as an integer in minor units of the program currency (5000 = 50.00), 0 or more. Above 16777216 it has to be an amount the database stores exactly, such as a round one (20000000). Leave it out to use the program's minimum.
+
+        is_default : typing.Optional[bool]
+            true makes this the program's default group, which people join when they sign up without a group link. The previous default group stops being the default. Defaults to false.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[CreateGroupResponse]
+            The created group
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            "v2/groups",
+            method="POST",
+            json={
+                "program_id": program_id,
+                "name": name,
+                "description": description,
+                "website_url": website_url,
+                "is_private": is_private,
+                "minimum_payout": minimum_payout,
+                "is_default": is_default,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateGroupResponse,
+                    parse_obj_as(
+                        type_=CreateGroupResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 413:
+                raise ContentTooLargeError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     async def get(
         self, id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[GetGroupResponse]:
@@ -525,6 +966,164 @@ class AsyncRawGroupsClient:
                 )
             if _response.status_code == 429:
                 raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def update_group(
+        self,
+        id: str,
+        *,
+        name: typing.Optional[str] = OMIT,
+        description: typing.Optional[str] = OMIT,
+        website_url: typing.Optional[str] = OMIT,
+        is_private: typing.Optional[bool] = OMIT,
+        minimum_payout: typing.Optional[int] = OMIT,
+        is_default: typing.Optional[bool] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[UpdateGroupResponse]:
+        """
+        Updates a partner group. Only the fields you send change. A new name also changes public_key, and a new website moves the short links of the group's partners from the old website to the new one.
+
+        Parameters
+        ----------
+        id : str
+
+        name : typing.Optional[str]
+            Name of the group, up to 255 characters. It also sets public_key, the `?group=` key of the group's sign-up link: the name in lowercase, with spaces turned into hyphens and anything other than letters, digits and hyphens dropped ("VIP Partners" becomes vip-partners). No two groups in a program can have the same key. Renaming changes the key, so sign-up links with the old key no longer lead to this group.
+
+        description : typing.Optional[str]
+            Short description of the group that partners see on its sign-up page, up to 200 characters. null clears it. Changing it also clears the translations added in the dashboard, so partners see this text in every language until new ones are added.
+
+        website_url : typing.Optional[str]
+            Website the referral links of the group's partners point to, starting with http:// or https://. null goes back to the program's website. Changing it from one website to another also moves the short links of the group's partners that point to the old website onto the new one: links to the old website's own page go to the new website's page, and links to other pages keep their page. A change of only http/https, www, the domain's letter case or a trailing slash moves no links.
+
+        is_private : typing.Optional[bool]
+            true makes people who sign up through the group's link pending until you approve them; invited partners still join as active.
+
+        minimum_payout : typing.Optional[int]
+            Balance a partner in the group must reach before they are paid, as an integer in minor units of the program currency (5000 = 50.00), 0 or more. Above 16777216 it has to be an amount the database stores exactly, such as a round one (20000000). null goes back to the program's minimum.
+
+        is_default : typing.Optional[bool]
+            true makes this the program's default group, which people join when they sign up without a group link. The previous default group stops being the default. A program always has a default group, so false is refused on the default group: make another group the default instead.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[UpdateGroupResponse]
+            The updated group
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v2/groups/{encode_path_param(id)}",
+            method="PUT",
+            json={
+                "name": name,
+                "description": description,
+                "website_url": website_url,
+                "is_private": is_private,
+                "minimum_payout": minimum_payout,
+                "is_default": is_default,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    UpdateGroupResponse,
+                    parse_obj_as(
+                        type_=UpdateGroupResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 413:
+                raise ContentTooLargeError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 502:
+                raise BadGatewayError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
