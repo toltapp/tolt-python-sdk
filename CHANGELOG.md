@@ -1,6 +1,15 @@
 # CHANGELOG
 
 
+## v1.6.0 (2026-12-04)
+
+### Features
+
+- Regenerate SDK from the latest OpenAPI spec
+  ([#19](https://github.com/toltapp/tolt-python-sdk/pull/19),
+  [`b4b7930`](https://github.com/toltapp/tolt-python-sdk/commit/b4b79309ea7ed8e8525b8f9924ec2a665829949d))
+
+
 ## v1.5.0 (2026-11-30)
 
 ### Features
