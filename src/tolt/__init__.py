@@ -161,6 +161,7 @@ if typing.TYPE_CHECKING:
     from .promotion_codes import (
         CreatePromotionCodeRequestType,
         CreatePromotionCodeResponse,
+        CreatePromotionCodesRequestDuration,
         DeletePromotionCodeResponse,
         GetPromotionCodeResponse,
         ListPromotionCodesRequestOrder,
@@ -227,6 +228,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CreatePartnerTagResponse": ".partner_tags",
     "CreatePromotionCodeRequestType": ".promotion_codes",
     "CreatePromotionCodeResponse": ".promotion_codes",
+    "CreatePromotionCodesRequestDuration": ".promotion_codes",
     "CreateTransactionResponse": ".transactions",
     "CreatedPartner": ".types",
     "Customer": ".types",
@@ -420,6 +422,7 @@ __all__ = [
     "CreatePartnerTagResponse",
     "CreatePromotionCodeRequestType",
     "CreatePromotionCodeResponse",
+    "CreatePromotionCodesRequestDuration",
     "CreateTransactionResponse",
     "CreatedPartner",
     "Customer",

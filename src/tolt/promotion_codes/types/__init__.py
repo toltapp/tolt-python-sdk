@@ -8,6 +8,7 @@ from importlib import import_module
 if typing.TYPE_CHECKING:
     from .create_promotion_code_request_type import CreatePromotionCodeRequestType
     from .create_promotion_code_response import CreatePromotionCodeResponse
+    from .create_promotion_codes_request_duration import CreatePromotionCodesRequestDuration
     from .delete_promotion_code_response import DeletePromotionCodeResponse
     from .get_promotion_code_response import GetPromotionCodeResponse
     from .list_promotion_codes_request_order import ListPromotionCodesRequestOrder
@@ -19,6 +20,7 @@ if typing.TYPE_CHECKING:
 _dynamic_imports: typing.Dict[str, str] = {
     "CreatePromotionCodeRequestType": ".create_promotion_code_request_type",
     "CreatePromotionCodeResponse": ".create_promotion_code_response",
+    "CreatePromotionCodesRequestDuration": ".create_promotion_codes_request_duration",
     "DeletePromotionCodeResponse": ".delete_promotion_code_response",
     "GetPromotionCodeResponse": ".get_promotion_code_response",
     "ListPromotionCodesRequestOrder": ".list_promotion_codes_request_order",
@@ -54,6 +56,7 @@ def __dir__():
 __all__ = [
     "CreatePromotionCodeRequestType",
     "CreatePromotionCodeResponse",
+    "CreatePromotionCodesRequestDuration",
     "DeletePromotionCodeResponse",
     "GetPromotionCodeResponse",
     "ListPromotionCodesRequestOrder",
