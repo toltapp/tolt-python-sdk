@@ -9,6 +9,7 @@ if typing.TYPE_CHECKING:
     from .types import (
         CreatePromotionCodeRequestType,
         CreatePromotionCodeResponse,
+        CreatePromotionCodesRequestDuration,
         DeletePromotionCodeResponse,
         GetPromotionCodeResponse,
         ListPromotionCodesRequestOrder,
@@ -21,6 +22,7 @@ if typing.TYPE_CHECKING:
 _dynamic_imports: typing.Dict[str, str] = {
     "CreatePromotionCodeRequestType": ".types",
     "CreatePromotionCodeResponse": ".types",
+    "CreatePromotionCodesRequestDuration": ".types",
     "DeletePromotionCodeResponse": ".types",
     "GetPromotionCodeResponse": ".types",
     "ListPromotionCodesRequestOrder": ".types",
@@ -56,6 +58,7 @@ def __dir__():
 __all__ = [
     "CreatePromotionCodeRequestType",
     "CreatePromotionCodeResponse",
+    "CreatePromotionCodesRequestDuration",
     "DeletePromotionCodeResponse",
     "GetPromotionCodeResponse",
     "ListPromotionCodesRequestOrder",

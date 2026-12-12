@@ -10,6 +10,7 @@ from ..types.promotion_code import PromotionCode
 from .raw_client import AsyncRawPromotionCodesClient, RawPromotionCodesClient
 from .types.create_promotion_code_request_type import CreatePromotionCodeRequestType
 from .types.create_promotion_code_response import CreatePromotionCodeResponse
+from .types.create_promotion_codes_request_duration import CreatePromotionCodesRequestDuration
 from .types.delete_promotion_code_response import DeletePromotionCodeResponse
 from .types.get_promotion_code_response import GetPromotionCodeResponse
 from .types.list_promotion_codes_request_order import ListPromotionCodesRequestOrder
@@ -146,6 +147,8 @@ class PromotionCodesClient:
         partner_id: str,
         type: typing.Optional[CreatePromotionCodeRequestType] = OMIT,
         value: typing.Optional[str] = OMIT,
+        duration: typing.Optional[CreatePromotionCodesRequestDuration] = OMIT,
+        duration_in_months: typing.Optional[int] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CreatePromotionCodeResponse:
         """
@@ -164,6 +167,12 @@ class PromotionCodesClient:
 
         value : typing.Optional[str]
             Size of the discount as a plain decimal: a percent from 0 to 100 for percentage codes ("20" is 20%), or an amount from 0 to 1,000,000 in major units of the program currency for fixed codes ("20" is 20.00).
+
+        duration : typing.Optional[CreatePromotionCodesRequestDuration]
+            How long a customer gets the discount: "one-time" for their first payment only, "repeating" for the number of months in duration_in_months, or "forever" for every payment. Recording it here does not change the code in your billing system. Defaults to "forever".
+
+        duration_in_months : typing.Optional[int]
+            How many monthly payments get the discount. Required when duration is "repeating", and only allowed then.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -188,7 +197,13 @@ class PromotionCodesClient:
         )
         """
         _response = self._raw_client.create(
-            code=code, partner_id=partner_id, type=type, value=value, request_options=request_options
+            code=code,
+            partner_id=partner_id,
+            type=type,
+            value=value,
+            duration=duration,
+            duration_in_months=duration_in_months,
+            request_options=request_options,
         )
         return _response.data
 
@@ -437,6 +452,8 @@ class AsyncPromotionCodesClient:
         partner_id: str,
         type: typing.Optional[CreatePromotionCodeRequestType] = OMIT,
         value: typing.Optional[str] = OMIT,
+        duration: typing.Optional[CreatePromotionCodesRequestDuration] = OMIT,
+        duration_in_months: typing.Optional[int] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CreatePromotionCodeResponse:
         """
@@ -455,6 +472,12 @@ class AsyncPromotionCodesClient:
 
         value : typing.Optional[str]
             Size of the discount as a plain decimal: a percent from 0 to 100 for percentage codes ("20" is 20%), or an amount from 0 to 1,000,000 in major units of the program currency for fixed codes ("20" is 20.00).
+
+        duration : typing.Optional[CreatePromotionCodesRequestDuration]
+            How long a customer gets the discount: "one-time" for their first payment only, "repeating" for the number of months in duration_in_months, or "forever" for every payment. Recording it here does not change the code in your billing system. Defaults to "forever".
+
+        duration_in_months : typing.Optional[int]
+            How many monthly payments get the discount. Required when duration is "repeating", and only allowed then.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -487,7 +510,13 @@ class AsyncPromotionCodesClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.create(
-            code=code, partner_id=partner_id, type=type, value=value, request_options=request_options
+            code=code,
+            partner_id=partner_id,
+            type=type,
+            value=value,
+            duration=duration,
+            duration_in_months=duration_in_months,
+            request_options=request_options,
         )
         return _response.data
 

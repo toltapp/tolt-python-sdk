@@ -6725,6 +6725,22 @@ client.promotion_codes.create(
 <dl>
 <dd>
 
+**duration:** `typing.Optional[CreatePromotionCodesRequestDuration]` — How long a customer gets the discount: "one-time" for their first payment only, "repeating" for the number of months in duration_in_months, or "forever" for every payment. Recording it here does not change the code in your billing system. Defaults to "forever".
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**duration_in_months:** `typing.Optional[int]` — How many monthly payments get the discount. Required when duration is "repeating", and only allowed then.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
